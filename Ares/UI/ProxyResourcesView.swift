@@ -60,8 +60,12 @@ struct ProxyResourcesView: View {
                     Spacer()
                     TextField("Search resource nodes", text: $memberSearch).textFieldStyle(.roundedBorder).controlSize(.small).frame(width: 190)
                 }.padding(DS.Space.md)
-                Table(selected.proxies.filter { memberSearch.isEmpty || $0.name.localizedCaseInsensitiveContains(memberSearch) }) {
-                    TableColumn("Node") { Text($0.name).font(DS.Typography.metadata).lineLimit(1).truncationMode(.middle).help($0.name) }
+                Table(selected.proxies.filter {
+                    memberSearch.isEmpty ||
+                    $0.name.localizedCaseInsensitiveContains(memberSearch) ||
+                    ProxyFlag.plainName($0.name).localizedCaseInsensitiveContains(memberSearch)
+                }) {
+                    TableColumn("Node") { ProxyNameText.label($0.name).font(DS.Typography.metadata).lineLimit(1).truncationMode(.middle).help(ProxyFlag.plainName($0.name)) }
                     TableColumn("Type") { Text($0.type).font(DS.Typography.metadata).foregroundStyle(.secondary) }.width(85)
                     TableColumn("Delay") { member in
                         Text(member.latest.map { $0.delay > 0 ? "\($0.delay) ms" : "Failed" } ?? "—")

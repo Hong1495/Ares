@@ -70,7 +70,7 @@ struct PreviewWorkspace: View {
                          download: enabled ? "4.82 MB/s" : "0 B/s", upload: enabled ? "236 KB/s" : "0 B/s")
     }
 
-    private let previewNodes = ["🇹🇼 台湾🚀 · 01", "🇹🇼 台湾家宽 · 02", "🇯🇵 Tokyo · 01", "🇸🇬 Singapore · 01", "🇭🇰 Hong Kong · 01", "🇺🇸 Los Angeles · 01", "London · 01"]
+    private let previewNodes = ["🇹🇼 台湾🚀 · 01", "🇹🇼 台湾家宽 · 02", "🇬🇧United Kingdom 01", "🇭🇰Hong Kong 01", "🇯🇵Japan 01", "🇸🇬 Singapore · 01", "🇺🇸 Los Angeles · 01", "London 01"]
 
     private var points: [OverviewTrafficPoint] {
         let start = Date().addingTimeInterval(-60)

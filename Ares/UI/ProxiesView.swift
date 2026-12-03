@@ -253,7 +253,11 @@ struct ProxiesView: View {
     private var selectionBusy: Bool { clashViewModel.isToggling || appState.isPerformingNetworkOperation }
     private var currentGroup: ProxyGroup? { filteredGroups.first { $0.name == selectedGroup } ?? filteredGroups.first }
     private func matchingNodes(_ group: ProxyGroup) -> [String] {
-        group.all.filter { searchText.isEmpty || $0.localizedCaseInsensitiveContains(searchText) }
+        group.all.filter {
+            searchText.isEmpty ||
+            $0.localizedCaseInsensitiveContains(searchText) ||
+            ProxyFlag.plainName($0).localizedCaseInsensitiveContains(searchText)
+        }
     }
     private var tableRows: [ProxyTableRow] {
         guard let group = currentGroup else { return [] }

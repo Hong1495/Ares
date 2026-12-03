@@ -22,7 +22,12 @@ struct PolicyGroupsView: View {
     private struct RemovalRequest: Identifiable { let id: String; let restore: Bool; let snapshot: PolicyGroupService.Snapshot }
     private var isEditing: Bool { editor != nil || composition != nil || removal != nil || applying }
     private var rows: [PolicyConfiguration.Group] {
-        (model.snapshot?.effective ?? []).filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) || $0.type.localizedCaseInsensitiveContains(search) }
+        (model.snapshot?.effective ?? []).filter {
+            search.isEmpty ||
+            $0.name.localizedCaseInsensitiveContains(search) ||
+            ProxyFlag.plainName($0.name).localizedCaseInsensitiveContains(search) ||
+            $0.type.localizedCaseInsensitiveContains(search)
+        }
     }
     var body: some View {
         VStack(spacing: 0) {
@@ -140,12 +145,15 @@ struct PolicyGroupsView: View {
     }
     private var policyTable: some View {
         Table(rows, selection: $model.selection) {
-            TableColumn("Group") { group in Text(group.name).font(DS.Typography.body.weight(.medium)).lineLimit(1).help(group.name) }.width(min: 140, ideal: 230)
+            TableColumn("Group") { group in ProxyNameText.label(group.name).font(DS.Typography.body.weight(.medium)).lineLimit(1).help(ProxyFlag.plainName(group.name)) }.width(min: 140, ideal: 230)
             TableColumn("Type") { Text($0.type).font(DS.Typography.metadata) }.width(90)
             TableColumn("Source") { group in Text(PolicyWorkspacePresentation.source(name: group.name, overrides: model.snapshot?.stored ?? "{}"))
                     .font(DS.Typography.metadata).foregroundStyle(.secondary) }.width(100)
-            TableColumn("Current") { group in Text(PolicyWorkspacePresentation.current(group, live: model.live)).font(DS.Typography.metadata).lineLimit(1)
-                    .help(PolicyWorkspacePresentation.current(group, live: model.live)) }.width(min: 90, ideal: 170)
+            TableColumn("Current") { group in
+                let current = PolicyWorkspacePresentation.current(group, live: model.live)
+                ProxyNameText.label(current).font(DS.Typography.metadata).lineLimit(1)
+                    .help(ProxyFlag.plainName(current))
+            }.width(min: 90, ideal: 170)
             TableColumn("Used by") { group in
                 Text(model.snapshot?.usage.map { String($0.references(to: group.name).count) + ($0.issues.isEmpty ? "" : "+") } ?? "—")
                     .font(DS.Typography.metadata).monospacedDigit()
@@ -162,7 +170,7 @@ struct PolicyGroupsView: View {
     private func details(_ group: PolicyConfiguration.Group) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.md) {
             HStack {
-                Text(group.name).font(DS.Typography.secondary.weight(.medium)).lineLimit(1).help(group.name)
+                ProxyNameText.label(group.name).font(DS.Typography.secondary.weight(.medium)).lineLimit(1).help(ProxyFlag.plainName(group.name))
                 Spacer()
                 SettingsTabs(titles: ["Members", "Used by", "Status"], selection: $detail)
             }
@@ -176,13 +184,13 @@ struct PolicyGroupsView: View {
             let actual = model.graph?.edges.filter { $0.parent == group.name }
             if let actual {
                 Table(actual) {
-                    TableColumn("Runtime member") { Text($0.member).lineLimit(1).help($0.member) }
+                    TableColumn("Runtime member") { ProxyNameText.label($0.member).lineLimit(1).help(ProxyFlag.plainName($0.member)) }
                     TableColumn("Kind") { Text($0.kind) }.width(85)
                     TableColumn("Current") { Text($0.active ? "✓" : "—") }.width(60)
                 }.font(DS.Typography.metadata)
             } else {
                 List {
-                    ForEach(group.members, id: \.self) { Text($0) }
+                    ForEach(group.members, id: \.self) { ProxyNameText.label($0).lineLimit(1) }
                     ForEach(group.providers, id: \.self) { Text($0 + " · Resource").foregroundStyle(.secondary) }
                 }.font(DS.Typography.metadata)
             }

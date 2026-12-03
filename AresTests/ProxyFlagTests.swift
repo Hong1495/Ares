@@ -23,4 +23,35 @@ final class ProxyFlagTests: XCTestCase {
         XCTAssertEqual(ProxyFlag.segments(in: scotland + " Glasgow"), [.flag("GB-SCT"), .text(" Glasgow")])
         XCTAssertEqual(ProxyFlag.plainName("🇿🇿 Example"), "[ZZ] Example")
     }
+
+    func testDisplaySegmentsAndPlainNameAddReadableSpacingAroundFlags() {
+        XCTAssertEqual(ProxyFlag.displaySegments(in: "🇬🇧United Kingdom 01"), [
+            .flag("GB"), .text(ProxyFlag.flagGap + "United Kingdom 01")
+        ])
+        XCTAssertEqual(ProxyFlag.displaySegments(in: "🇬🇧 United Kingdom 01"), [
+            .flag("GB"), .text(ProxyFlag.flagGap + "United Kingdom 01")
+        ])
+        XCTAssertEqual(ProxyFlag.displaySegments(in: "🇭🇰香港01"), [
+            .flag("HK"), .text(ProxyFlag.flagGap + "香港01")
+        ])
+        XCTAssertEqual(ProxyFlag.displaySegments(in: "🇭🇰🇺🇸IPLC 01"), [
+            .flag("HK"), .text(ProxyFlag.adjacentFlagGap), .flag("US"), .text(ProxyFlag.flagGap + "IPLC 01")
+        ])
+        XCTAssertEqual(ProxyFlag.displaySegments(in: "VIP🇭🇰Hong Kong"), [
+            .text("VIP"), .text(" "), .flag("HK"), .text(ProxyFlag.flagGap + "Hong Kong")
+        ])
+        XCTAssertEqual(ProxyFlag.displaySegments(in: "[🇭🇰]Hong Kong 01"), [
+            .text("["), .flag("HK"), .text("]Hong Kong 01")
+        ])
+        XCTAssertEqual(ProxyFlag.displaySegments(in: "🇭🇰"), [.flag("HK")])
+        XCTAssertEqual(ProxyFlag.displaySegments(in: "自动选择"), [.text("自动选择")])
+        XCTAssertEqual(ProxyFlag.displaySegments(in: "DIRECT"), [.text("DIRECT")])
+
+        XCTAssertEqual(ProxyFlag.plainName("🇬🇧United Kingdom 01"), "[GB] United Kingdom 01")
+        XCTAssertEqual(ProxyFlag.plainName("🇭🇰🇺🇸IPLC 01"), "[HK] [US] IPLC 01")
+        XCTAssertEqual(ProxyFlag.plainName("VIP🇭🇰Hong Kong"), "VIP [HK] Hong Kong")
+        XCTAssertEqual(ProxyFlag.plainName("[🇭🇰]Hong Kong 01"), "[[HK]]Hong Kong 01")
+        XCTAssertEqual(ProxyFlag.plainName("🇭🇰"), "[HK]")
+        XCTAssertEqual(ProxyFlag.plainName("自动选择"), "自动选择")
+    }
 }

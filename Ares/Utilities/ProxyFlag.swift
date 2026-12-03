@@ -6,6 +6,12 @@ nonisolated enum ProxyFlag {
         case flag(String)
     }
 
+    static let flagGap = "\u{2002}"
+    static let adjacentFlagGap = "\u{2005}"
+    private static let horizontalSpaces: Set<Character> = [" ", "\t", "\u{00A0}", "\u{3000}"]
+    private static let openingPunctuation = Set("([{(<（【「『《\"'‘“-/|")
+    private static let closingPunctuation = Set(")]}>）】」』》\"'’”,.:;，。：；")
+
     private static let subdivisions: [Character: String] = [
         "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}": "GB-ENG",
         "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}": "GB-SCT",
@@ -33,12 +39,66 @@ nonisolated enum ProxyFlag {
         return result
     }
 
-    static func plainName(_ name: String) -> String {
-        segments(in: name).map { segment in
-            switch segment {
-            case .text(let text): text
-            case .flag(let code): "[\(code)]"
+    static func displaySegments(in name: String) -> [Segment] {
+        let raw = segments(in: name)
+        guard !raw.isEmpty, raw != [.text(name)] else { return raw }
+        var result: [Segment] = []
+        result.reserveCapacity(raw.count * 2)
+        for index in raw.indices {
+            switch raw[index] {
+            case .flag(let code):
+                if index > 0 {
+                    switch raw[index - 1] {
+                    case .flag:
+                        result.append(.text(adjacentFlagGap))
+                    case .text(let prev):
+                        if let last = prev.last, !last.isWhitespace, !openingPunctuation.contains(last) {
+                            result.append(.text(" "))
+                        }
+                    }
+                }
+                result.append(.flag(code))
+            case .text(let text):
+                if index > 0, case .flag = raw[index - 1] {
+                    let trimmed = text.drop(while: { horizontalSpaces.contains($0) })
+                    if let first = trimmed.first {
+                        result.append(.text(closingPunctuation.contains(first) ? text : flagGap + trimmed))
+                    } else {
+                        result.append(.text(text))
+                    }
+                } else {
+                    result.append(.text(text))
+                }
             }
-        }.joined()
+        }
+        return result
+    }
+
+    static func plainName(_ name: String) -> String {
+        let raw = segments(in: name)
+        var result = ""
+        for index in raw.indices {
+            switch raw[index] {
+            case .flag(let code):
+                if index > 0 {
+                    switch raw[index - 1] {
+                    case .flag:
+                        result.append(" ")
+                    case .text(let prev):
+                        if let last = prev.last, !last.isWhitespace, !openingPunctuation.contains(last) {
+                            result.append(" ")
+                        }
+                    }
+                }
+                result.append("[\(code)]")
+            case .text(let text):
+                if index > 0, case .flag = raw[index - 1],
+                   let first = text.first, !first.isWhitespace, !closingPunctuation.contains(first) {
+                    result.append(" ")
+                }
+                result.append(text)
+            }
+        }
+        return result
     }
 }

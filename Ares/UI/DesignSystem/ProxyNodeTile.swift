@@ -15,7 +15,7 @@ nonisolated enum ProxyCountryLabel {
             ("TW", ["Taiwan", "台湾"]), ("GB", ["United Kingdom", "英国", "London"]),
             ("DE", ["Germany", "德国"]), ("FR", ["France", "法国"]),
             ("NL", ["Netherlands", "荷兰"]), ("MY", ["Malaysia", "马来西亚"]),
-            ("KR", ["South Korea", "韩国"]), ("CA", ["Canada", "加拿大"]),
+            ("KR", ["South Korea", "Korea", "韩国"]), ("CA", ["Canada", "加拿大"]),
             ("AU", ["Australia", "澳大利亚"])
         ] {
             if tokens.contains(code) || aliases.contains(where: { name.localizedCaseInsensitiveContains($0) }) { return code }

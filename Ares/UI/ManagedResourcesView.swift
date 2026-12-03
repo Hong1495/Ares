@@ -40,7 +40,12 @@ struct ManagedResourcesView: View {
     private var providers: Bool { tab == 1 }
     private var category: [ManagedResources.Entry] { entries.filter { $0.provider == providers } }
     private var filtered: [ManagedResources.Entry] {
-        category.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) || $0.type.localizedCaseInsensitiveContains(search) }
+        category.filter {
+            search.isEmpty ||
+            $0.name.localizedCaseInsensitiveContains(search) ||
+            ProxyFlag.plainName($0.name).localizedCaseInsensitiveContains(search) ||
+            $0.type.localizedCaseInsensitiveContains(search)
+        }
     }
     private var selected: ManagedResources.Entry? { filtered.first { $0.id == selection } }
     private var changed: Bool { snapshot.map { draft.resources != $0.document.resources } ?? false }
@@ -159,7 +164,7 @@ struct ManagedResourcesView: View {
 
     private var table: some View {
         Table(filtered, selection: $selection) {
-            TableColumn("Name") { Text($0.name).font(DS.Typography.secondary.weight(.medium)).lineLimit(1).help($0.name) }
+            TableColumn("Name") { ProxyNameText.label($0.name).font(DS.Typography.secondary.weight(.medium)).lineLimit(1).help(ProxyFlag.plainName($0.name)) }
             TableColumn(providers ? "Type" : "Protocol") { Text(protocolName($0.type)).foregroundStyle(.secondary) }.width(85)
             TableColumn("Source") { Text(sourceName($0)).foregroundStyle(.secondary) }.width(110)
             TableColumn("Status") { item in
@@ -185,7 +190,7 @@ struct ManagedResourcesView: View {
         return VStack(alignment: .leading, spacing: DS.Space.sm) {
             HStack(spacing: DS.Space.md) {
                 VStack(alignment: .leading, spacing: DS.Space.xs) {
-                    Text(item.name).font(DS.Typography.secondary.weight(.semibold)).lineLimit(1).help(item.name)
+                    ProxyNameText.label(item.name).font(DS.Typography.secondary.weight(.semibold)).lineLimit(1).help(ProxyFlag.plainName(item.name))
                     Text(protocolName(entry.type) + " · " + sourceName(entry) + (change == nil ? "" : " · Draft"))
                         .font(DS.Typography.metadata).foregroundStyle(.secondary).lineLimit(1)
                 }
@@ -212,7 +217,7 @@ struct ManagedResourcesView: View {
         VStack(alignment: .leading, spacing: DS.Space.md) {
             Text("Review Resource Changes").font(DS.Typography.secondary.weight(.semibold))
             Table(changes) {
-                TableColumn("Resource") { Text($0.name).lineLimit(1).help($0.name) }
+                TableColumn("Resource") { ProxyNameText.label($0.name).lineLimit(1).help(ProxyFlag.plainName($0.name)) }
                 TableColumn("Kind") { Text($0.provider ? "Provider" : "Node") }.width(72)
                 TableColumn("Change") { Text($0.action) }.width(135)
             }.alternatingRowBackgrounds(.disabled).font(DS.Typography.metadata)

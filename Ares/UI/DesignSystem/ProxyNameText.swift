@@ -23,7 +23,7 @@ import SwiftUI
     }()
 
     static func label(_ name: String) -> Text {
-        let segments = ProxyFlag.segments(in: name)
+        let segments = ProxyFlag.displaySegments(in: name)
         guard !segments.isEmpty, segments != [.text(name)] else { return Text(verbatim: name) }
         return segments.reduce(Text(verbatim: "")) { label, segment in
             let part: Text

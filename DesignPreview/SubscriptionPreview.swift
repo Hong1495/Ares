@@ -7,7 +7,7 @@ private enum ProxyTableFixture {
     static var enabled: Bool { CommandLine.arguments.contains("--proxy-table-live") }
     static let nodes: [ProxyNode] = {
         var result: [ProxyNode] = []
-        for (region, name) in ["Hong Kong", "Japan", "Singapore", "Germany", "United States", "Taiwan", "Netherlands", "Malaysia"].enumerated() {
+        for (region, name) in ["🇭🇰Hong Kong", "🇯🇵Japan", "🇸🇬Singapore", "🇩🇪Germany", "🇺🇸United States", "🇹🇼Taiwan", "🇳🇱Netherlands", "🇲🇾Malaysia", "🇬🇧United Kingdom"].enumerated() {
             for index in 1...4 {
                 let title = name + " 0\(index)"
                 let type = region % 2 == 0 ? "VLESS" : "Trojan"
@@ -23,9 +23,9 @@ private enum ProxyTableFixture {
     }()
     static var groups: [ProxyGroup] {
         let names = nodes.map(\.name)
-        return [.init(name: "Select", type: "Selector", now: "Japan 02", all: names + ["Auto", "DIRECT"]),
-                .init(name: "Auto", type: "URLTest", now: "Japan 01", all: names),
-                .init(name: "Fallback", type: "Fallback", now: "Singapore 01", all: names),
+        return [.init(name: "Select", type: "Selector", now: "🇯🇵Japan 02", all: names + ["Auto", "DIRECT"]),
+                .init(name: "Auto", type: "URLTest", now: "🇯🇵Japan 01", all: names),
+                .init(name: "Fallback", type: "Fallback", now: "🇸🇬Singapore 01", all: names),
                 .init(name: "Balance", type: "LoadBalance", all: names),
                 .init(name: "GLOBAL", type: "Selector", now: "Select", all: ["Select", "Auto", "Fallback", "Balance", "DIRECT"] + names)]
     }
