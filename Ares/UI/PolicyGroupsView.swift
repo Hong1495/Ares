@@ -59,7 +59,7 @@ struct PolicyGroupsView: View {
                         if !removed.isEmpty {
                             Menu("Restore Removed Group") {
                                 ForEach(removed, id: \.self) { name in
-                                    Button(name) { removal = .init(id: name, restore: true, snapshot: snapshot) }
+                                    Button { removal = .init(id: name, restore: true, snapshot: snapshot) } label: { ProxyNameText.menuItem(name) }
                                 }
                             }
                         }
@@ -133,7 +133,8 @@ struct PolicyGroupsView: View {
             PolicyCompositionView(snapshot: request.snapshot, startWithRecommended: request.recommended, onApplied: applied)
         }
         .alert(item: $removal) { request in
-            Alert(title: Text(request.restore ? "Restore \(request.id)?" : "Delete \(request.id)?"),
+            let title = ProxyFlag.plainName(request.id)
+            return Alert(title: Text(request.restore ? "Restore \(title)?" : "Delete \(title)?"),
                   message: Text(request.restore ? "Remove this local override and use the subscription definition." : "References must be updated before this group can be removed. Use Compose to change groups and rules together."),
                   primaryButton: .destructive(Text(request.restore ? "Restore" : "Delete"), action: { change(request) }),
                   secondaryButton: .cancel())
@@ -206,8 +207,8 @@ struct PolicyGroupsView: View {
             } else {
                 Table(model.references) {
                     TableColumn("Kind") { Text($0.kind) }.width(90)
-                    TableColumn("Name") { Text($0.name).lineLimit(1).help($0.name) }
-                    TableColumn("Reference") { Text($0.detail).lineLimit(1).help($0.detail) }
+                    TableColumn("Name") { ProxyNameText.label($0.name).lineLimit(1).help(ProxyFlag.plainName($0.name)) }
+                    TableColumn("Reference") { ProxyNameText.label($0.detail).lineLimit(1).help(ProxyFlag.plainName($0.detail)) }
                 }.font(DS.Typography.metadata)
             }
             Text("Saved references · New traffic follows the matching rule")

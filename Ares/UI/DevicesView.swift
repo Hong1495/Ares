@@ -59,7 +59,7 @@ struct DevicesView: View {
                                     LabeledContent("Proxy address", value: selected.address)
                                     LabeledContent("Port", value: String(selected.port))
                                     LabeledContent("Username", value: selected.username)
-                                    LabeledContent("Route", value: selected.target)
+                                    LabeledContent("Route") { ProxyNameText.label(selected.target) }
                                     LabeledContent("Access", value: selected.enabled ? "Enabled" : "Disabled")
                                 }.textSelection(.enabled)
                             }
@@ -75,7 +75,7 @@ struct DevicesView: View {
                                         Spacer()
                                         Text(ByteCountFormatter.string(fromByteCount: connection.download + connection.upload, countStyle: .binary)).monospacedDigit()
                                     }
-                                    Text(connection.metadata.sourceIP + " · " + connection.chains.joined(separator: " → ")).font(DS.Typography.metadata).foregroundStyle(.secondary)
+                                    ProxyNameText.label(connection.metadata.sourceIP + " · " + connection.chains.joined(separator: " → ")).font(DS.Typography.metadata).foregroundStyle(.secondary)
                                 }
                             }
                             if observed(selected).isEmpty { Text(snapshot?.document.devices.first(where: { $0.id == selected.id }) == selected ? activityStatus : "Apply this draft to activate access").foregroundStyle(.secondary) }
@@ -174,7 +174,7 @@ struct DeviceAccessEditor: View {
                     GridRow {
                         Text("Route")
                         Picker("Route", selection: $value.target) {
-                            ForEach(Array(Set(targets + ["REJECT", value.target])).sorted(), id: \.self) { Text($0).tag($0) }
+                            ForEach(Array(Set(targets + ["REJECT", value.target])).sorted(), id: \.self) { ProxyNameText.menuItem($0).tag($0) }
                         }.labelsHidden().frame(maxWidth: .infinity, alignment: .leading)
                     }
                     GridRow { Color.clear.gridCellUnsizedAxes([.horizontal, .vertical]); Toggle("Enable access", isOn: $value.enabled) }

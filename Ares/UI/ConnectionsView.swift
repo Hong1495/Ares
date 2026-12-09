@@ -129,7 +129,7 @@ struct ConnectionsView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
 
                                 VStack(alignment: .leading, spacing: 1.5) {
-                                    Text(node.title)
+                                    ProxyNameText.label(node.title)
                                         .font(DS.Typography.body.weight(.medium))
                                         .lineLimit(1)
 
@@ -155,7 +155,7 @@ struct ConnectionsView: View {
                                             .font(.caption2)
                                             .foregroundStyle(.secondary)
                                     case .connection(let conn):
-                                        Text(conn.chainsString)
+                                        ProxyNameText.label(conn.chainsString)
                                             .font(.caption2)
                                             .foregroundStyle(.secondary)
                                     }

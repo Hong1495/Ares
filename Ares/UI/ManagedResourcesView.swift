@@ -107,7 +107,7 @@ struct ManagedResourcesView: View {
             case .apply: review
             case .policy(let item):
                 ResourcePolicySheet(name: item.name, provider: item.provider, revision: snapshot?.revision ?? "") {
-                    result = "Added \(item.name) to \($0)."
+                    result = "Added \(ProxyFlag.plainName(item.name)) to \(ProxyFlag.plainName($0))."
                 }
             }
         }
@@ -127,7 +127,9 @@ struct ManagedResourcesView: View {
                     let removed = removedItems
                     if !removed.isEmpty {
                         Menu("Restore Removed Resource") {
-                            ForEach(removed) { item in Button(item.name + (item.provider ? " · Provider" : " · Node")) { restore(item) } }
+                            ForEach(removed) { item in
+                                Button { restore(item) } label: { ProxyNameText.menuItem(item.name + (item.provider ? " · Provider" : " · Node")) }
+                            }
                         }
                     }
                     Button("Reload Resources") { Task { await load() } }.disabled(changed)

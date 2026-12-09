@@ -227,12 +227,12 @@ private struct SceneChangeTable: View {
         Table(rows) {
             TableColumn("Setting") { row in
                 let isPath = row.section == .rules && row.subject.hasPrefix("/")
-                Text(isPath ? SceneChangePreview.appName(row.subject) : row.subject).lineLimit(1)
-                    .help(row.section.title + " · " + row.subject)
-                    .accessibilityLabel(row.section.title + ": " + row.subject)
+                ProxyNameText.label(isPath ? SceneChangePreview.appName(row.subject) : row.subject).lineLimit(1)
+                    .help(row.section.title + " · " + ProxyFlag.plainName(row.subject))
+                    .accessibilityLabel(row.section.title + ": " + ProxyFlag.plainName(row.subject))
             }.width(min: 120, ideal: 168, max: 182)
-            TableColumn("Current") { Text($0.before).lineLimit(1).help($0.before) }
-            TableColumn("After Apply") { Text($0.after).lineLimit(1).help($0.after) }
+            TableColumn("Current") { ProxyNameText.label($0.before).lineLimit(1).help(ProxyFlag.plainName($0.before)) }
+            TableColumn("After Apply") { ProxyNameText.label($0.after).lineLimit(1).help(ProxyFlag.plainName($0.after)) }
         }.alternatingRowBackgrounds(.disabled).font(DS.Typography.metadata).scrollIndicators(.never)
     }
 }
@@ -388,11 +388,11 @@ private struct SceneEditorView: View {
             HStack {
                 Picker("Group", selection: $groupName) {
                     Text("Choose group").tag("")
-                    ForEach(catalog?.groups ?? []) { Text($0.name).tag($0.name) }
+                    ForEach(catalog?.groups ?? []) { ProxyNameText.menuItem($0.name).tag($0.name) }
                 }.labelsHidden().accessibilityLabel("Scene selection group")
                 Picker("Node", selection: $nodeName) {
                     Text("Choose member").tag("")
-                    ForEach(catalog?.groups.first(where: { $0.name == groupName })?.all ?? [], id: \.self) { Text($0).tag($0) }
+                    ForEach(catalog?.groups.first(where: { $0.name == groupName })?.all ?? [], id: \.self) { ProxyNameText.menuItem($0).tag($0) }
                 }.labelsHidden().accessibilityLabel("Scene selection member")
                 Button { choices[groupName] = nodeName; groupName = ""; nodeName = "" } label: { Image(systemName: "plus") }
                     .disabled(groupName.isEmpty || nodeName.isEmpty).accessibilityLabel("Add node selection")
@@ -406,10 +406,10 @@ private struct SceneEditorView: View {
             }
             List(choices.keys.sorted(), id: \.self) { key in
                 HStack {
-                    VStack(alignment: .leading) { Text(key); Text(choices[key] ?? "").foregroundStyle(.secondary)
+                    VStack(alignment: .leading) { ProxyNameText.label(key); ProxyNameText.label(choices[key] ?? "").foregroundStyle(.secondary)
                         if catalog?.groups.first(where: { $0.name == key })?.all.contains(choices[key] ?? "") != true {
                             Text(catalog?.live == true ? "Missing from current core" : "Not in subscription snapshot").foregroundStyle(Color.statusWarn)
-                        } }.lineLimit(1).help(key + " → " + (choices[key] ?? ""))
+                        } }.lineLimit(1).help(ProxyFlag.plainName(key) + " → " + ProxyFlag.plainName(choices[key] ?? ""))
                     Spacer()
                     Button { choices.removeValue(forKey: key) } label: { Image(systemName: "minus.circle") }.buttonStyle(.borderless).accessibilityLabel("Remove " + key)
                 }

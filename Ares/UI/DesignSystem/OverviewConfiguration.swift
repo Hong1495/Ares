@@ -159,14 +159,14 @@ struct OverviewConfigurationGraphic: View {
                         Image(systemName: "app").foregroundStyle(.secondary).accessibilityHidden(true)
                         Text(route.application).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                         Image(systemName: "arrow.right").foregroundStyle(.tertiary).accessibilityHidden(true)
-                        Text(route.target).lineLimit(1).truncationMode(.middle)
+                        ProxyNameText.label(route.target).lineLimit(1).truncationMode(.middle)
                             .padding(.horizontal, 6).padding(.vertical, 3)
                             .background(DS.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 4))
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }.font(DS.Typography.metadata)
-                        .help("\(route.application) → \(route.target)")
+                        .help("\(route.application) → \(ProxyFlag.plainName(route.target))")
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(route.application) routes to \(route.target)")
+                        .accessibilityLabel("\(route.application) routes to \(ProxyFlag.plainName(route.target))")
                 }
                 more(routes.count)
             }

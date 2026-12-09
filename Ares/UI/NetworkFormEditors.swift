@@ -89,7 +89,7 @@ struct InboundForm: View {
                 TableColumn("Entry") { Text($0.title).lineLimit(1).help($0.title) }
                 TableColumn("Protocol") { Text($0.fields?[section == .listeners ? "type" : "network"] ?? "Advanced") }.width(100)
                 TableColumn("Listen") { Text(section == .listeners ? ($0.fields?["listen"] ?? "") + ":" + ($0.fields?["port"] ?? "") : $0.fields?["address"] ?? "—") }
-                TableColumn("Route") { Text($0.fields?[section == .listeners ? "proxy" : "target"] ?? "—").lineLimit(1) }
+                TableColumn("Route") { ProxyNameText.label($0.fields?[section == .listeners ? "proxy" : "target"] ?? "—").lineLimit(1) }
             }.font(DS.Typography.metadata)
             if (try? NetworkFormDocument.records(text, section: section)) == nil {
                 Text("This section could not be projected. Use Source to inspect it.").font(DS.Typography.metadata).foregroundStyle(Color.statusWarn)
@@ -136,7 +136,7 @@ private struct InboundEntryEditor: View {
                 }
                 Picker("Route", selection: binding("proxy")) {
                     Text("Follow rules").tag("")
-                    ForEach(Array(Set(targets + [fields["proxy"] ?? "", "DIRECT"]).subtracting([""])).sorted(), id: \.self) { Text($0).tag($0) }
+                    ForEach(Array(Set(targets + [fields["proxy"] ?? "", "DIRECT"]).subtracting([""])).sorted(), id: \.self) { ProxyNameText.menuItem($0).tag($0) }
                 }
             }.formStyle(.grouped)
             if let error { Text(error).foregroundStyle(Color.statusBad).font(DS.Typography.metadata) }

@@ -60,9 +60,9 @@ struct EgressSettingsView: View {
                 }.font(DS.Typography.metadata)
             }
             Table(snapshot?.inherited.nodes ?? [], selection: $selected) {
-                TableColumn("Node") { Text($0.name).lineLimit(1).truncationMode(.middle).help($0.name) }
+                TableColumn("Node") { ProxyNameText.label($0.name).lineLimit(1).truncationMode(.middle).help(ProxyFlag.plainName($0.name)) }
                 TableColumn("Type") { Text($0.type).foregroundStyle(.secondary) }.width(70)
-                TableColumn("Connect through") { item in Text(edits.nodes[item.name]?["dialer-proxy"] ?? item.dialer).lineLimit(1) }
+                TableColumn("Connect through") { item in ProxyNameText.label(edits.nodes[item.name]?["dialer-proxy"] ?? item.dialer).lineLimit(1) }
                 TableColumn("Interface") { item in Text(edits.nodes[item.name]?["interface-name"] ?? item.interface).lineLimit(1) }.width(95)
             }.font(DS.Typography.metadata).frame(minHeight: 160)
             if let node {
@@ -70,12 +70,12 @@ struct EgressSettingsView: View {
                     Toggle("Connect through", isOn: enabled("dialer-proxy", inherited: node.dialer)).toggleStyle(.checkbox).fixedSize()
                     Picker("Connect through", selection: nodeValue("dialer-proxy", inherited: node.dialer)) {
                         Text("None").tag("")
-                        ForEach(Array(Set((snapshot?.inherited.targets ?? []) + [node.dialer]).subtracting([node.name, ""])).sorted(), id: \.self) { Text($0).tag($0) }
+                        ForEach(Array(Set((snapshot?.inherited.targets ?? []) + [node.dialer]).subtracting([node.name, ""])).sorted(), id: \.self) { ProxyNameText.menuItem($0).tag($0) }
                     }.labelsHidden().disabled(edits.nodes[node.name]?["dialer-proxy"] == nil)
                     Toggle("Interface", isOn: enabled("interface-name", inherited: node.interface)).toggleStyle(.checkbox).fixedSize()
                     interfacePicker(nodeValue("interface-name", inherited: node.interface), emptyLabel: "Default").disabled(edits.nodes[node.name]?["interface-name"] == nil)
                 }.controlSize(.small)
-                Text("\(node.name) → \((edits.nodes[node.name]?["dialer-proxy"] ?? node.dialer).isEmpty ? "No explicit dialer" : (edits.nodes[node.name]?["dialer-proxy"] ?? node.dialer))")
+                ProxyNameText.label("\(node.name) → \((edits.nodes[node.name]?["dialer-proxy"] ?? node.dialer).isEmpty ? "No explicit dialer" : (edits.nodes[node.name]?["dialer-proxy"] ?? node.dialer))")
                     .font(DS.Typography.metadata).lineLimit(2).textSelection(.enabled)
             }
             Text("Select a node to edit its outbound").help("Select a node to override its dialer or interface. Unchecked fields inherit; an empty local value clears the subscription setting. Provider-managed nodes remain in their source resource.")

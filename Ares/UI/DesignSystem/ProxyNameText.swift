@@ -39,4 +39,16 @@ import SwiftUI
             return Text("\(label)\(part)")
         }.accessibilityLabel(Text(verbatim: ProxyFlag.plainName(name)))
     }
+
+    @ViewBuilder static func menuItem(_ name: String) -> some View {
+        if let leading = ProxyFlag.leadingFlag(in: name), let flag = flags[leading.code] {
+            Label {
+                Text(verbatim: leading.remainder)
+            } icon: {
+                Image(nsImage: flag).renderingMode(.original)
+            }
+        } else {
+            Text(verbatim: ProxyFlag.plainName(name))
+        }
+    }
 }

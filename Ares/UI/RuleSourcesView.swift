@@ -15,7 +15,13 @@ struct RuleSourcesView: View {
     init(provider: String? = nil) { self.provider = provider }
     private var rows: [RuleSourceDocument.Row] {
         let rows = provider.map { document?.references(to: $0) ?? [] } ?? document?.rows ?? []
-        return rows.filter { search.isEmpty || $0.rule.localizedCaseInsensitiveContains(search) || $0.location.localizedCaseInsensitiveContains(search) || $0.origin.localizedCaseInsensitiveContains(search) }
+        return rows.filter {
+            search.isEmpty ||
+            $0.rule.localizedCaseInsensitiveContains(search) ||
+            ProxyFlag.plainName($0.rule).localizedCaseInsensitiveContains(search) ||
+            $0.location.localizedCaseInsensitiveContains(search) ||
+            $0.origin.localizedCaseInsensitiveContains(search)
+        }
     }
     var body: some View {
         VStack(spacing: 0) {
@@ -34,11 +40,11 @@ struct RuleSourcesView: View {
             Table(rows, selection: $selection) {
                 TableColumn("Location") { Text($0.location).font(DS.Typography.metadata.monospaced()).lineLimit(1).help($0.location) }.width(min: 120, ideal: 180, max: 240)
                 TableColumn("Source") { Text($0.origin).font(DS.Typography.metadata).foregroundStyle(.secondary) }.width(145)
-                TableColumn("Rule") { Text($0.rule).font(DS.Typography.metadata.monospaced()).lineLimit(1).truncationMode(.middle).help($0.rule) }
+                TableColumn("Rule") { ProxyNameText.label($0.rule).font(DS.Typography.metadata.monospaced()).lineLimit(1).truncationMode(.middle).help(ProxyFlag.plainName($0.rule)) }
             }
             if let row = rows.first(where: { $0.id == selection }) {
                 VStack(alignment: .leading, spacing: DS.Space.sm) {
-                    Text(row.rule).font(DS.Typography.metadata.monospaced()).textSelection(.enabled)
+                    ProxyNameText.label(row.rule).font(DS.Typography.metadata.monospaced()).textSelection(.enabled)
                     if !row.providers.isEmpty { Text("Rule sets: " + row.providers.joined(separator: ", ")) }
                     if !row.subRules.isEmpty { Text("Sub-rules: " + row.subRules.joined(separator: ", ")) }
                 }.font(DS.Typography.metadata).frame(maxWidth: .infinity, alignment: .leading).padding(DS.Space.lg)

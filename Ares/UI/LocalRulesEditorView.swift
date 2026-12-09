@@ -72,8 +72,8 @@ struct LocalRulesEditorView: View {
                             .font(DS.Typography.metadata.monospacedDigit()).foregroundStyle(.secondary)
                     }.width(48)
                     TableColumn("Rule") { line in
-                        Text(line.rule ?? "").font(DS.Typography.metadata.monospaced())
-                            .lineLimit(1).truncationMode(.middle).help(line.rule ?? "")
+                        ProxyNameText.label(line.rule ?? "").font(DS.Typography.metadata.monospaced())
+                            .lineLimit(1).truncationMode(.middle).help(ProxyFlag.plainName(line.rule ?? ""))
                     }
                     TableColumn("") { line in
                         Button {
@@ -158,7 +158,7 @@ private struct RuleEditForm: View {
                     if form.allowsNoResolve { Toggle("Do not resolve domain names", isOn: $form.noResolve) }
                 }.formStyle(.grouped)
                 if let error = form.validationError { Text(error).font(DS.Typography.metadata).foregroundStyle(.secondary) }
-                Text(form.serialized).font(DS.Typography.metadata.monospaced()).textSelection(.enabled)
+                ProxyNameText.label(form.serialized).font(DS.Typography.metadata.monospaced()).textSelection(.enabled)
                 Button("Edit expression") { raw = form.serialized; useSource = true }.controlSize(.small)
             }
         }.padding(DS.Space.lg).frame(width: 580).background(DS.canvas)

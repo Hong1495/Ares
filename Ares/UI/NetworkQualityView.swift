@@ -34,9 +34,9 @@ struct NetworkQualityView: View {
                 HStack(spacing: DS.Space.md) {
                     Picker("Policy", selection: Binding(get: { service.group }, set: { service.configure(group: $0, interval: service.interval) })) {
                         Text("Choose policy").tag("")
-                        if !service.group.isEmpty && selected == nil { Text(service.group + " · unavailable").tag(service.group) }
-                        ForEach(service.groups) { Text($0.name).tag($0.name) }
-                    }.frame(width: 230).help(service.group)
+                        if !service.group.isEmpty && selected == nil { ProxyNameText.menuItem(service.group + " · unavailable").tag(service.group) }
+                        ForEach(service.groups) { ProxyNameText.menuItem($0.name).tag($0.name) }
+                    }.frame(width: 230).help(ProxyFlag.plainName(service.group))
                     Picker("Interval", selection: Binding(get: { service.interval }, set: { service.configure(group: service.group, interval: $0) })) {
                         Text("30 s").tag(30); Text("1 min").tag(60); Text("5 min").tag(300)
                     }.fixedSize()
@@ -56,10 +56,10 @@ struct NetworkQualityView: View {
             }
             if let route = service.window.route {
                 HStack {
-                    Text(route.path.joined(separator: " → ")).font(DS.Typography.secondary).lineLimit(2).textSelection(.enabled)
+                    ProxyNameText.label(route.path.joined(separator: " → ")).font(DS.Typography.secondary).lineLimit(2).textSelection(.enabled)
                     Spacer()
                     ForEach(route.path.filter { name in service.groups.contains { $0.name == name && $0.supportsAutomaticSelection && $0.manualSelection != nil } }, id: \.self) { name in
-                        Button("Resume · " + name) { Task { await service.resumeAutomatic(group: name) } }.controlSize(.small)
+                        Button { Task { await service.resumeAutomatic(group: name) } } label: { ProxyNameText.label("Resume · " + name) }.controlSize(.small)
                     }
                 }
             }
@@ -68,7 +68,7 @@ struct NetworkQualityView: View {
                     Text("Route").font(DS.Typography.secondary)
                     Picker("Route", selection: $manual) {
                         Text("Choose member").tag("")
-                        ForEach(selected.all, id: \.self) { Text($0).tag($0) }
+                        ForEach(selected.all, id: \.self) { ProxyNameText.menuItem($0).tag($0) }
                     }.labelsHidden().frame(maxWidth: 280, alignment: .leading)
                     Button("Select") { Task { await service.select(member: manual) } }.disabled(!selected.all.contains(manual))
                     Spacer()
@@ -95,7 +95,7 @@ struct NetworkQualityView: View {
             }
             Table(service.window.events) {
                 TableColumn("Time") { Text($0.date.formatted(date: .omitted, time: .standard)) }.width(75)
-                TableColumn("Before → After") { Text($0.before.path.joined(separator: " → ") + "  /  " + $0.after.path.joined(separator: " → ")).lineLimit(2) }
+                TableColumn("Before → After") { ProxyNameText.label($0.before.path.joined(separator: " → ") + "  /  " + $0.after.path.joined(separator: " → ")).lineLimit(2) }
                 TableColumn("Evidence") { Text($0.reason).lineLimit(2) }
             }.font(DS.Typography.metadata).frame(height: 180)
             if let error = service.error { Text(error).font(DS.Typography.metadata).foregroundStyle(Color.statusBad) }

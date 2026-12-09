@@ -119,16 +119,16 @@ struct ResourcePolicySheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.md) {
             Text("Add to Policy").font(DS.Typography.secondary.weight(.semibold))
-            Text(name).foregroundStyle(.secondary).lineLimit(1).help(name)
+            ProxyNameText.label(name).foregroundStyle(.secondary).lineLimit(1).help(ProxyFlag.plainName(name))
             if loading { ProgressView().controlSize(.small) }
             else if groups.isEmpty { Text("No editable groups. Create one in Policies first.").foregroundStyle(.secondary) }
             else {
                 Picker("Policy group", selection: $groupName) {
                     Text("Choose a group").tag("")
-                    ForEach(groups, id: \.name) { Text($0.name).tag($0.name) }
+                    ForEach(groups, id: \.name) { ProxyNameText.menuItem($0.name).tag($0.name) }
                 }.onChange(of: groupName) { _, _ in error = nil }
                 if let selected {
-                    Text(alreadyIncluded ? "Already listed in \(selected.name)." : provider ? "Add this provider to \(selected.name)." : "Append this node to \(selected.name)’s explicit members.")
+                    ProxyNameText.label(alreadyIncluded ? "Already listed in \(selected.name)." : provider ? "Add this provider to \(selected.name)." : "Append this node to \(selected.name)’s explicit members.")
                         .font(DS.Typography.metadata).foregroundStyle(.secondary)
                 }
                 Text("Routing rules are unchanged. A running core restarts to apply the policy.")

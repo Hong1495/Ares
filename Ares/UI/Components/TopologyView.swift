@@ -137,7 +137,7 @@ struct TopologyView: View {
             context.fill(Path(ellipseIn: nodeRect.insetBy(dx: -2, dy: -2)), with: .color(node.color.opacity(0.3)))
             context.fill(Path(ellipseIn: nodeRect), with: .color(node.color))
 
-            let text = Text(node.label)
+            let text = ProxyNameText.label(node.label)
                 .font(DS.Typography.caption.weight(.medium))
                 .foregroundStyle(.primary)
 

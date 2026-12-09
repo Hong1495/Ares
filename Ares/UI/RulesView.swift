@@ -20,7 +20,8 @@ struct RulesView: View {
             result = clashController.rules.filter {
                 $0.type.localizedCaseInsensitiveContains(searchText) ||
                 $0.payload.localizedCaseInsensitiveContains(searchText) ||
-                $0.proxy.localizedCaseInsensitiveContains(searchText)
+                $0.proxy.localizedCaseInsensitiveContains(searchText) ||
+                ProxyFlag.plainName($0.proxy).localizedCaseInsensitiveContains(searchText)
             }
         }
         return result
@@ -114,11 +115,12 @@ struct RulesView: View {
         case "reject":
             Text(proxy).font(DS.Typography.metadata).foregroundStyle(Color.statusBad)
         default:
-            Text(proxy)
+            ProxyNameText.label(proxy)
                 .font(DS.Typography.metadata)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
+                .help(ProxyFlag.plainName(proxy))
         }
     }
 }

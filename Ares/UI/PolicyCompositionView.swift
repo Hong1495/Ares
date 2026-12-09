@@ -52,12 +52,12 @@ struct PolicyCompositionView: View {
             }.disabled(applying)
             if let error { Text(error).font(DS.Typography.metadata).foregroundStyle(Color.statusBad).textSelection(.enabled).padding(DS.Space.md) }
             if !conflicts.isEmpty {
-                Text("Local names now used by the subscription: " + conflicts.joined(separator: ", ") + ". Select each group and restore inheritance before applying.")
+                ProxyNameText.label("Local names now used by the subscription: " + conflicts.joined(separator: ", ") + ". Select each group and restore inheritance before applying.")
                     .font(DS.Typography.metadata).foregroundStyle(Color.statusWarn).padding(DS.Space.md)
             }
             if !stale.isEmpty {
                 HStack {
-                    Text("Missing subscription groups: " + stale.joined(separator: ", ")).lineLimit(2)
+                    ProxyNameText.label("Missing subscription groups: " + stale.joined(separator: ", ")).lineLimit(2)
                     Spacer()
                     Button("Remove Stale Overrides") { for key in stale { edits.removeValue(forKey: key) }; refresh() }
                 }.font(DS.Typography.metadata).padding(DS.Space.md)
@@ -97,7 +97,7 @@ struct PolicyCompositionView: View {
                     .disabled(selection == nil || edits[selection ?? ""] == nil).help("Restore selected group inheritance").accessibilityLabel("Restore inheritance")
                 Menu {
                     ForEach(edits.keys.filter { edits[$0]?["_delete"] == "true" }.sorted(), id: \.self) { key in
-                        Button("Restore " + key) { edits.removeValue(forKey: key); refresh() }
+                        Button { edits.removeValue(forKey: key); refresh() } label: { ProxyNameText.menuItem("Restore " + key) }
                     }
                 } label: { Image(systemName: "trash") }.disabled(!edits.values.contains { $0["_delete"] == "true" }).help("Restore removed subscription groups")
             }.controlSize(.small).buttonStyle(.borderless).padding(DS.Space.md)
@@ -105,9 +105,9 @@ struct PolicyCompositionView: View {
                 Text(recommendation).font(DS.Typography.metadata).foregroundStyle(.secondary).padding(.horizontal, DS.Space.md).padding(.bottom, DS.Space.sm)
             }
             Table(groups, selection: $selection) {
-                TableColumn("Group") { Text($0.name).lineLimit(1).help($0.name) }
+                TableColumn("Group") { ProxyNameText.label($0.name).lineLimit(1).help(ProxyFlag.plainName($0.name)) }
                 TableColumn("Type") { Text($0.type) }.width(95)
-                TableColumn("Members") { Text($0.members.joined(separator: " → ")).lineLimit(1).help($0.members.joined(separator: ", ")) }
+                TableColumn("Members") { ProxyNameText.label($0.members.joined(separator: " → ")).lineLimit(1).help(ProxyFlag.plainName($0.members.joined(separator: ", "))) }
                 TableColumn("Resources") { Text($0.providers.joined(separator: ", ")).lineLimit(1) }
                 TableColumn("Source") { group in
                     Text(edits[group.name]?["_create"] == "true" ? "Local group" : edits[group.name] == nil ? "Subscription" : "Local override").foregroundStyle(.secondary)
@@ -124,7 +124,7 @@ struct PolicyCompositionView: View {
                 if ruleType != "MATCH" { TextField("Match value", text: $ruleValue).textFieldStyle(.roundedBorder) }
                 Picker("Policy", selection: $selection) {
                     Text("Choose group").tag(String?.none)
-                    ForEach(groups) { Text($0.name).tag(Optional($0.name)) }
+                    ForEach(groups) { ProxyNameText.menuItem($0.name).tag(Optional($0.name)) }
                 }.labelsHidden().frame(maxWidth: 240, alignment: .leading)
                 Button("Add First") {
                     guard let selection else { return }
@@ -151,8 +151,8 @@ struct PolicyCompositionView: View {
             } else {
                 Table(ruleDocument.rules, selection: $ruleSelection) {
                     TableColumn("Order") { row in Text(String((ruleDocument.rules.firstIndex { $0.id == row.id } ?? 0) + 1)).monospacedDigit() }.width(50)
-                    TableColumn("Rule") { Text($0.rule ?? "").lineLimit(1).help($0.rule ?? "") }
-                    TableColumn("Policy") { row in Text(row.rule.flatMap { RuleForm($0)?.target } ?? "Expression") }.width(130)
+                    TableColumn("Rule") { ProxyNameText.label($0.rule ?? "").lineLimit(1).help(ProxyFlag.plainName($0.rule ?? "")) }
+                    TableColumn("Policy") { row in ProxyNameText.label(row.rule.flatMap { RuleForm($0)?.target } ?? "Expression") }.width(130)
                 }.font(DS.Typography.metadata)
                 if let row = ruleDocument.rules.first(where: { $0.id == ruleSelection }) {
                     TextField("Rule expression", text: Binding(get: { row.rule ?? "" }, set: { value in
@@ -254,7 +254,7 @@ struct PolicyStructureEditor: View {
             HStack {
                 if allowsNaming {
                     TextField("New group name", text: $draftName).textFieldStyle(.roundedBorder).frame(width: 270)
-                } else { Text(name).font(DS.Typography.secondary.weight(.semibold)).lineLimit(1) }
+                } else { ProxyNameText.label(name).font(DS.Typography.secondary.weight(.semibold)).lineLimit(1) }
                 Spacer()
                 Button("Cancel") { dismiss() }
                 Button(saveTitle) { store() }.buttonStyle(.borderedProminent)
@@ -286,14 +286,14 @@ struct PolicyStructureEditor: View {
                 VStack(spacing: DS.Space.md) {
                     Toggle("Override ordered members", isOn: $ownMembers).disabled(isNew)
                     HStack {
-                        Picker("Member", selection: $candidate) { ForEach(targets, id: \.self) { Text($0).tag($0) } }
+                        Picker("Member", selection: $candidate) { ForEach(targets, id: \.self) { ProxyNameText.menuItem($0).tag($0) } }
                         Button { if !members.contains(candidate) { members.append(candidate) } } label: { Image(systemName: "plus") }.disabled(!targets.contains(candidate) || members.contains(candidate))
                         Button { move(-1) } label: { Image(systemName: "arrow.up") }.disabled(member == nil || members.first == member)
                         Button { move(1) } label: { Image(systemName: "arrow.down") }.disabled(member == nil || members.last == member)
                         Button { members.removeAll { $0 == member }; member = nil } label: { Image(systemName: "minus") }.disabled(member == nil)
                     }.controlSize(.small).disabled(!ownMembers)
                     List(members, id: \.self, selection: $member) { value in
-                        HStack { Text(value); Spacer(); if !targets.contains(value) { Text("Missing").foregroundStyle(Color.statusWarn) } }
+                        HStack { ProxyNameText.label(value); Spacer(); if !targets.contains(value) { Text("Missing").foregroundStyle(Color.statusWarn) } }
                     }.disabled(!ownMembers)
                 }.padding(DS.Space.lg)
             } else {

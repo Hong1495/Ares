@@ -54,4 +54,19 @@ final class ProxyFlagTests: XCTestCase {
         XCTAssertEqual(ProxyFlag.plainName("🇭🇰"), "[HK]")
         XCTAssertEqual(ProxyFlag.plainName("自动选择"), "自动选择")
     }
+
+    func testLeadingFlagExtractsSingleLeadingFlagAndRemainder() {
+        let tw = ProxyFlag.leadingFlag(in: "🇹🇼Taiwan 04")
+        XCTAssertEqual(tw?.code, "TW")
+        XCTAssertEqual(tw?.remainder, "Taiwan 04")
+
+        let gb = ProxyFlag.leadingFlag(in: "  🇬🇧 United Kingdom 01")
+        XCTAssertEqual(gb?.code, "GB")
+        XCTAssertEqual(gb?.remainder, "United Kingdom 01")
+
+        XCTAssertNil(ProxyFlag.leadingFlag(in: "🇭🇰🇺🇸IPLC 01"))
+        XCTAssertNil(ProxyFlag.leadingFlag(in: "[🇭🇰]Hong Kong 01"))
+        XCTAssertNil(ProxyFlag.leadingFlag(in: "🇹🇼"))
+        XCTAssertNil(ProxyFlag.leadingFlag(in: "DIRECT"))
+    }
 }

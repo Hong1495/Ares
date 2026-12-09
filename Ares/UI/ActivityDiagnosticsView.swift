@@ -47,11 +47,11 @@ struct ActivityDiagnosticsView: View {
             Table(rows, selection: $selection) {
                 TableColumn("Area") { Text($0.id).lineLimit(1).help($0.id) }.width(min: 150, ideal: 180, max: 200)
                 TableColumn("Result") { row in Text(row.status).foregroundStyle(selection == row.id ? Color(nsColor: .selectedControlTextColor) : (row.attention ? Color.statusWarn : Color.primary)) }.width(130)
-                TableColumn("Evidence") { Text($0.detail).lineLimit(1).truncationMode(.tail).help($0.detail) }
+                TableColumn("Evidence") { ProxyNameText.label($0.detail).lineLimit(1).truncationMode(.tail).help(ProxyFlag.plainName($0.detail)) }
             }.font(DS.Typography.metadata)
             if let row = rows.first(where: { $0.id == selection }) {
                 HStack(alignment: .top, spacing: DS.Space.lg) {
-                    Text(row.detail).font(DS.Typography.secondary).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+                    ProxyNameText.label(row.detail).font(DS.Typography.secondary).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
                     if let destination = row.destination {
                         Button("Inspect") { self.destination = destination }.controlSize(.small).fixedSize()
                     }
@@ -115,8 +115,8 @@ private struct DiagnosticConfigurationView: View {
             } else {
                 Table(snapshot.differences) {
                     TableColumn("Field") { Text($0.path).lineLimit(1).help($0.path) }
-                    TableColumn("Verified launch") { Text($0.before).textSelection(.enabled) }
-                    TableColumn("Saved file") { Text($0.after).textSelection(.enabled) }
+                    TableColumn("Verified launch") { ProxyNameText.label($0.before).textSelection(.enabled) }
+                    TableColumn("Saved file") { ProxyNameText.label($0.after).textSelection(.enabled) }
                     TableColumn("Change") { Text($0.change) }.width(85)
                 }.font(DS.Typography.metadata)
             }

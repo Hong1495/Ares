@@ -88,7 +88,7 @@ struct ApplicationRoutingView: View {
                 }.padding(.vertical, 4)
             }.width(min: 160, ideal: 240)
             TableColumn("Route") { app in
-                Text(ApplicationRoutingPresentation.routeLabel(model.route(paths: app.paths)))
+                ProxyNameText.label(ApplicationRoutingPresentation.routeLabel(model.route(paths: app.paths)))
                     .lineLimit(1).help(routeHelp(app))
             }.width(min: 110, ideal: 160)
             TableColumn("Verification") { app in
@@ -128,7 +128,8 @@ struct ApplicationRoutingView: View {
                     Text("Follow rules").tag(ApplicationRouting.SelectionRoute.inherited)
                     if model.target == .mixed { Text("Mixed").tag(ApplicationRouting.SelectionRoute.mixed) }
                     ForEach(routeTargets, id: \.self) { name in
-                        Text(ApplicationRoutingPresentation.routeLabel(.target(name))).tag(ApplicationRouting.SelectionRoute.target(name))
+                        ProxyNameText.menuItem(ApplicationRoutingPresentation.routeLabel(.target(name)))
+                            .tag(ApplicationRouting.SelectionRoute.target(name))
                     }
                 }.labelsHidden().frame(width: 180)
                     .disabled(model.selectedPaths.isEmpty || model.snapshot == nil)
@@ -171,7 +172,8 @@ struct ApplicationRoutingView: View {
                         }
                     }.toggleStyle(.checkbox)
                     Spacer(minLength: 8)
-                    Text(ApplicationRoutingPresentation.routeLabel(model.route(paths: [path]))).foregroundStyle(.secondary)
+                    ProxyNameText.label(ApplicationRoutingPresentation.routeLabel(model.route(paths: [path])))
+                        .foregroundStyle(.secondary)
                 }
             }
             Text("Only checked executables will change.")
@@ -194,7 +196,7 @@ struct ApplicationRoutingView: View {
                     HStack(spacing: 12) {
                         Text(connection.metadata.host.isEmpty ? connection.destinationString : connection.metadata.host).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                         Text(connection.rule + ": " + connection.rulePayload).lineLimit(1).help(connection.rulePayload)
-                        Text(connection.chainsString).lineLimit(1).help(connection.chainsString)
+                        ProxyNameText.label(connection.chainsString).lineLimit(1).help(ProxyFlag.plainName(connection.chainsString))
                     }
                 }
             }
@@ -202,7 +204,7 @@ struct ApplicationRoutingView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(model.snapshot?.evidenceSource ?? "Unavailable").foregroundStyle(.secondary)
                     ForEach(ApplicationRouting.evidence(paths: model.selectedPaths.sorted(), rules: model.snapshot?.evidence ?? [])) { row in
-                        Text("\(row.order). \(row.expression)").textSelection(.enabled).help(row.explanation)
+                        ProxyNameText.label("\(row.order). \(row.expression)").textSelection(.enabled).help(ProxyFlag.plainName(row.explanation))
                     }
                 }.padding(.top, 6)
             }

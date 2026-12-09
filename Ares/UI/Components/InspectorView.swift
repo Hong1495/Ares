@@ -55,7 +55,7 @@ struct ConnectionInspectorView: View {
             iconView(for: node)
                 .frame(width: 48, height: 48)
             
-            Text(node.title)
+            ProxyNameText.label(node.title)
                 .font(.title3)
                 .fontWeight(.medium)
                 .multilineTextAlignment(.center)
@@ -152,7 +152,7 @@ struct ConnectionInspectorView: View {
                         }
                         .frame(width: 16)
                         
-                        Text(node)
+                        ProxyNameText.label(node)
                             .font(.system(.callout, design: .monospaced))
                     }
                 }
@@ -253,7 +253,7 @@ struct ConnectionInspectorView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(width: 100, alignment: .leading)
-                Text(value)
+                ProxyNameText.label(value)
                     .font(.callout)
                     .foregroundStyle(.primary)
                     .textSelection(.enabled) // Allow copying

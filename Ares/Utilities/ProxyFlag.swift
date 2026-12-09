@@ -74,6 +74,21 @@ nonisolated enum ProxyFlag {
         return result
     }
 
+    static func leadingFlag(in name: String) -> (code: String, remainder: String)? {
+        let raw = segments(in: name)
+        var start = 0
+        if start < raw.count, case .text(let leading) = raw[start],
+           leading.allSatisfy({ horizontalSpaces.contains($0) }) {
+            start += 1
+        }
+        guard raw.count - start == 2,
+              case .flag(let code) = raw[start],
+              case .text(let text) = raw[start + 1] else { return nil }
+        let trimmed = text.drop(while: { horizontalSpaces.contains($0) })
+        guard let first = trimmed.first, !closingPunctuation.contains(first) else { return nil }
+        return (code: code, remainder: String(trimmed))
+    }
+
     static func plainName(_ name: String) -> String {
         let raw = segments(in: name)
         var result = ""

@@ -62,7 +62,7 @@ struct NodeProviderDetails: View {
     }
     private func members(_ provider: ProxyResource) -> some View {
         Table(provider.proxies) {
-            TableColumn("Member") { Text($0.name).lineLimit(1).help($0.name) }
+            TableColumn("Member") { ProxyNameText.label($0.name).lineLimit(1).help(ProxyFlag.plainName($0.name)) }
             TableColumn("Type") { Text($0.type).foregroundStyle(.secondary) }.width(80)
             TableColumn("Delay") { member in
                 Text(member.latest.map { $0.delay > 0 ? "\($0.delay) ms" : "Failed" } ?? "—").monospacedDigit()

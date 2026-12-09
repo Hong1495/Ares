@@ -423,7 +423,7 @@ struct OverviewWorkspaceSummary: View {
         VStack(alignment: .leading, spacing: 14) {
             heading("Quality", action: openQuality)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(qualityGroup).font(DS.Typography.secondary.weight(.medium)).lineLimit(1)
+                ProxyNameText.label(qualityGroup).font(DS.Typography.secondary.weight(.medium)).lineLimit(1)
                 Spacer()
                 Text(qualityStatus).font(DS.Typography.metadata).foregroundStyle(.secondary).lineLimit(1).help(qualityStatus)
             }.frame(height: 24)
@@ -449,7 +449,7 @@ struct OverviewWorkspaceSummary: View {
                             .foregroundStyle(Color.latency(probe.latency)).frame(width: 62, alignment: .trailing)
                     }.help("Success rate · Latest measured response · Up to 120 samples")
                 }
-                Text(route).font(DS.Typography.metadata).foregroundStyle(.secondary).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                ProxyNameText.label(route).font(DS.Typography.metadata).foregroundStyle(.secondary).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
             }
 
         }.padding(.top, 16).overlay(alignment: .top) { Rectangle().fill(DS.line).frame(height: 0.5) }
